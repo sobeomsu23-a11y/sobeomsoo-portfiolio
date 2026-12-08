@@ -60,11 +60,11 @@
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --paper:#F4F4F1;
+      --paper:#FBF8F6;
       --ink:#161616;
       --grey:#62625E;
-      --rule:#D8D8D3;
-      --tone:#E6E6E2;
+      --rule:#DED8D5;
+      --tone:#EEE9E6;
       --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
       --m:clamp(20px,4vw,56px);
       --head:72px;
@@ -516,7 +516,7 @@
     return url.replace('/object/public/','/render/image/public/')+`?width=${width}&quality=78&resize=contain`;
   }
 
-  const PH_COLORS=[['#E6E6E2']];
+  const PH_COLORS=[['#EEE9E6']];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function captionHtml(w,title){
     w=w||{};
