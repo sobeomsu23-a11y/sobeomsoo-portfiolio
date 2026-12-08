@@ -174,6 +174,7 @@
     .year-head:first-child{margin-top:0}
     .work-card{display:block;width:100%}
     .work-image{height:clamp(200px,24vw,340px);display:flex;align-items:flex-end;justify-content:center}
+    .work-image.is-wide{align-items:center}
     .work-image img,.work-image svg{max-width:100%;max-height:100%;width:auto;height:auto}
     .work-image svg,.work-image .ph{display:block;width:75%;height:100%;background:var(--tone)}
     .work-card .caption{margin-top:14px;text-align:left;justify-items:start}
@@ -601,7 +602,7 @@
       const src=imgs[0]?thumbUrl(imgs[0],700):'';
       const c=PH_COLORS[i%PH_COLORS.length];
       const visual=src
-        ? `<img src="${src}" alt="${esc(w.title)}" loading="lazy" onerror="this.outerHTML='<span class=ph></span>'">`
+        ? `<img src="${src}" alt="${esc(w.title)}" loading="lazy" onload="markWide(this)" onerror="this.outerHTML='<span class=ph></span>'">`
         : makePh(c);
 
       return `${yearHead}<button type="button" class="work-card" onclick="openWork(${i})">
@@ -610,6 +611,18 @@
       </button>`;
     }).join('');
   }
+
+  /* A wide work that fills the cell's width sits in the vertical centre, not on the baseline. */
+  function markWide(img){
+    const box=img.parentElement;
+    if(!box||!img.naturalWidth||!box.clientHeight)return;
+    box.classList.toggle('is-wide',img.naturalWidth/img.naturalHeight>box.clientWidth/box.clientHeight);
+  }
+  let wideTimer;
+  window.addEventListener('resize',()=>{
+    clearTimeout(wideTimer);
+    wideTimer=setTimeout(()=>document.querySelectorAll('.work-image img').forEach(markWide),150);
+  });
 
   function filterWorks(year,button){
     document.querySelectorAll('.year-filter button').forEach(b=>b.classList.remove('on'));
