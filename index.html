@@ -230,7 +230,7 @@
       display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
       gap:clamp(20px,3vw,40px);align-items:end;max-width:none;
     }
-    .panel-gallery-item{cursor:zoom-in}
+    .panel-gallery-item{display:block;width:100%;padding:0;cursor:zoom-in}
     .panel-gallery-item img{width:100%;height:auto}
     .panel-placeholder{background:var(--tone);color:var(--grey);font-size:13.5px;display:flex;align-items:flex-end;padding:14px;aspect-ratio:4/3}
     #exhibition-detail-section .panel-wide{max-width:none}
@@ -656,10 +656,14 @@
     const galleryEl=document.getElementById('panel-gallery');
     if(gallery.length){
       galleryEl.innerHTML=gallery.map((src,i)=>`
-        <div class="panel-gallery-item" onclick="openLightbox(${JSON.stringify(allImages)},${JSON.stringify(e.title||'')},${JSON.stringify(e.period||'')},-1,'exhibition-detail-section')">
+        <button type="button" class="panel-gallery-item" aria-label="전시 전경 ${i+1} 크게 보기">
           <img src="${thumbUrl(src,600)}" alt="전시 전경" loading="lazy">
-        </div>
+        </button>
       `).join('');
+      const offset=e.hero_img?1:0;
+      galleryEl.querySelectorAll('.panel-gallery-item').forEach((el,i)=>{
+        el.onclick=()=>openLightbox(allImages,e.title||'',e.period||'',-1,'exhibition-detail-section','current',i+offset);
+      });
     }else{
       galleryEl.innerHTML='<div class="panel-placeholder">등록된 전시 전경이 없습니다.</div>';
     }
@@ -754,9 +758,9 @@
   let lbReturnPage='home';
   let lbMeta='';
 
-  function openLightbox(images,title,meta='',index=-1,returnPage=null,worksSource='current'){
+  function openLightbox(images,title,meta='',index=-1,returnPage=null,worksSource='current',start=0){
     lbImages=Array.isArray(images)?images.filter(Boolean):(images?[images]:[]);
-    lbIndex=0;
+    lbIndex=Math.min(Math.max(start,0),Math.max(lbImages.length-1,0));
     lbWorkIndex=index;
     lbWorksList=worksSource==='all'?ALL_WORKS:currentWorks;
     lbMeta=meta||'';
