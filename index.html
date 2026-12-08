@@ -210,6 +210,7 @@
       transition:text-decoration-color .2s;
     }
     .contact-email:hover{text-decoration-color:var(--ink)}
+    .copy-note{margin-top:-16px;min-height:1.4em;font-size:13.5px;color:var(--grey)}
     .colophon-rows{display:grid;gap:6px;font-size:14px;color:var(--grey)}
     .colophon-rows a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
     .colophon-rows a:hover{text-decoration-color:var(--ink)}
@@ -242,7 +243,7 @@
       padding:22px 0 26px;border-top:1px solid var(--rule);
       font-size:13.5px;color:var(--grey);
     }
-    footer a:hover{color:var(--ink)}
+    footer a:hover,footer button:hover{color:var(--ink)}
     body[data-page="home"] footer{display:none}
 
     /* Plate viewer */
@@ -391,7 +392,8 @@
     <section class="section page contact-page" id="contact-section">
       <div class="colophon">
         <h2 class="section-title">Contact</h2>
-        <a class="contact-email" id="contact-email" href="mailto:"><span id="contact-email-text"></span></a>
+        <button type="button" class="contact-email" id="contact-email" onclick="copyEmail(this)" aria-describedby="copy-note"><span id="contact-email-text"></span></button>
+        <span class="copy-note" id="copy-note" role="status" aria-live="polite"></span>
         <div class="colophon-rows">
           <div><span>Instagram</span><a href="https://www.instagram.com/sobeomsoo/" target="_blank" rel="noopener">@sobeomsoo</a></div>
           <div><span>Website</span><span>sobeomsoo.co.kr</span></div>
@@ -437,7 +439,7 @@
 
     <footer>
       <span>© 2026 So Beomsoo</span>
-      <a href="mailto:" id="sidebar-email">Contact</a>
+      <button type="button" id="sidebar-email" onclick="copyEmail(this)">Contact</button>
     </footer>
   </main>
 
@@ -756,9 +758,34 @@
     if(!a)return;
     if(a.email){
       document.getElementById('contact-email-text').textContent=a.email;
-      document.getElementById('contact-email').href=`mailto:${a.email}`;
-      document.getElementById('sidebar-email').href=`mailto:${a.email}`;
       document.getElementById('sidebar-email').textContent=a.email;
+      CONTACT_EMAIL=a.email;
+    }
+  }
+
+  /* Clicking the address copies it instead of opening a mail app. */
+  let CONTACT_EMAIL='';
+  let copyTimer;
+  async function copyEmail(btn){
+    if(!CONTACT_EMAIL)return;
+    let ok=false;
+    try{await navigator.clipboard.writeText(CONTACT_EMAIL);ok=true}
+    catch(_){
+      const t=document.createElement('textarea');
+      t.value=CONTACT_EMAIL;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';
+      document.body.appendChild(t);t.select();
+      try{ok=document.execCommand('copy')}catch(_){}
+      t.remove();
+    }
+    const msg=ok?'이메일 주소가 복사되었습니다.':'복사하지 못했습니다. 주소를 직접 선택해 주세요.';
+    const note=document.getElementById('copy-note');
+    clearTimeout(copyTimer);
+    if(btn.id==='sidebar-email'){
+      btn.textContent=ok?'복사되었습니다':CONTACT_EMAIL;
+      copyTimer=setTimeout(()=>{btn.textContent=CONTACT_EMAIL},1800);
+    }else{
+      note.textContent=msg;
+      copyTimer=setTimeout(()=>{note.textContent=''},2400);
     }
   }
 
